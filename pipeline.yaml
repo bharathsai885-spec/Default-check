@@ -1,0 +1,32 @@
+triggers: none
+
+pool: 
+vmImage: 'ubuntu-latest'
+
+stages:
+	-stage:Build
+	jobs:
+		-job: Buildjob
+		 steps: 
+		 	-script: |
+				IMAGE_TAG="v1.0.$(Build.BuildId)"
+				echo "Generated tag:IMAGE_TAG"
+				echo "##vso[task.setVariable variable=image Tag;isOutput=true]$IMAGE_TAG"
+			name: setVar
+			displayName: 'Generate Image tag'
+
+ 
+	-stage:	Deploy	
+	 dependsOn: Build
+	 variables:
+	 	 imageTag: $[ stageDependencies.Build.BuildJob.outputs['setVar.imageTag'] ]
+	 jobs: 
+	 	 -job: DeployJob
+		  steps: 
+				-script: |
+					 echo "deploying with image tag: $(imageTag)"
+				 
+				 displayName: 'print image tag'
+
+
+		 
